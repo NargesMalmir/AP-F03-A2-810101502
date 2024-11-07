@@ -8,21 +8,20 @@
 #include <vector>
 using namespace std;
 
-
 namespace consts
 {
     const string CSV_CARS = "cars.csv";
-    const string CSV_PARKINGLOT = "parkinglot.csv";
-    const string CSV_PRICE = "price.csv";
-} 
+    const string CSV_PARKINGLOT = "slots.csv";
+    const string CSV_PRICE = "prices.csv";
+}
 
-struct Car 
+struct Car
 {
     string name;
     int size;
 };
 
-enum class ParkingType 
+enum class ParkingType
 {
     normal,
     covered,
@@ -36,7 +35,6 @@ struct Parkinglot
     ParkingType type;
     bool isOccupied = false;
     int daysOccupied = 0;
-
 };
 
 struct Price
@@ -46,116 +44,118 @@ struct Price
     int static_price;
 };
 
-std::vector<std::string> split_string(const std::string& str, char delimiter) 
+std::vector<std::string> split_string(const std::string &str, char delimiter)
 {
     std::vector<std::string> tokens;
     std::string token;
     std::istringstream sstr(str);
-    while (std::getline(sstr, token, delimiter)) {
+    while (std::getline(sstr, token, delimiter))
+    {
         tokens.push_back(std::move(token));
     }
     return tokens;
 }
 
-Car parse_car(const string&line , unordered_map<string , int>& carSizeMap)
+Car parse_car(const string &line, unordered_map<string, int> &carSizeMap)
 {
     Car car;
-    vector<string> parsed_line = split_string (line , ',');
-    car.name = parsed_line [0];
-    car.size = stoi (parsed_line[1]);
+    vector<string> parsed_line = split_string(line, ',');
+    car.name = parsed_line[0];
+    car.size = stoi(parsed_line[1]);
 
-    carSizeMap[car.name]= car.size;
+    carSizeMap[car.name] = car.size;
 
     return car;
 }
 
-vector<Car> read_cars(const string& cars_file_path , unordered_map<string , int>&carSizeMap)
+vector<Car> read_cars(const string &cars_file_path, unordered_map<string, int> &carSizeMap)
 {
     ifstream cars_file(cars_file_path);
     vector<Car> cars;
     string line;
-    getline(cars_file,line);
-    while (getline(cars_file,line ))
+    getline(cars_file, line);
+    while (getline(cars_file, line))
     {
-        cars.push_back(parse_car(line , carSizeMap));
+        cars.push_back(parse_car(line, carSizeMap));
     }
     return cars;
 }
 
-Parkinglot parse_parkinglots(const string&line)
+Parkinglot parse_parkinglots(const string &line)
 {
-    static const unordered_map < string , ParkingType > typeMap
-    {
+    static const unordered_map<string, ParkingType> typeMap{
         {"normal", ParkingType::normal},
         {"covered", ParkingType::covered},
         {"CCTV", ParkingType::CCTV},
     };
     Parkinglot parking;
-    vector<string> parsed_line = split_string (line , ',');
+    vector<string> parsed_line = split_string(line, ',');
     parking.type = typeMap.find(parsed_line[2])->second;
-    parking.id = stoi (parsed_line[0]);
-    parking.size = stoi (parsed_line[1]);
+    parking.id = stoi(parsed_line[0]);
+    parking.size = stoi(parsed_line[1]);
     return parking;
-
 }
 
-vector<Parkinglot> read_parkinglots (const string& parkings_file_path)
+vector<Parkinglot> read_parkinglots(const string &parkings_file_path)
 {
     ifstream parkings_file(parkings_file_path);
-    
+
     vector<Parkinglot> parkinglots;
     string line;
-    getline(parkings_file,line);
-    while (getline(parkings_file,line ))
+    getline(parkings_file, line);
+    while (getline(parkings_file, line))
     {
         parkinglots.push_back(parse_parkinglots(line));
     }
     return parkinglots;
 }
 
-Price parse_prices(const string&line)
+Price parse_prices(const string &line)
 {
-    
-    Price price;
-    vector<string> parsed_line = split_string (line , ',');
-    price.size = stoi (parsed_line[0]);
-    price.static_price = stoi (parsed_line[1]);
-    price.price_per_hour = stoi (parsed_line[2]);
-    return price;
 
+    Price price;
+    vector<string> parsed_line = split_string(line, ',');
+    price.size = stoi(parsed_line[0]);
+    price.static_price = stoi(parsed_line[1]);
+    price.price_per_hour = stoi(parsed_line[2]);
+    return price;
 }
 
-vector<Price> read_prices (const string& prices_file_path)
+vector<Price> read_prices(const string &prices_file_path)
 {
     ifstream prices_file(prices_file_path);
-    
+
     vector<Price> prices;
     string line;
-    getline(prices_file,line);
-    while (getline(prices_file,line ))
+    getline(prices_file, line);
+    while (getline(prices_file, line))
     {
         prices.push_back(parse_prices(line));
     }
     return prices;
 }
 
-string typeToString (ParkingType type)
+string typeToString(ParkingType type)
 {
     switch (type)
     {
-        case ParkingType::normal: return "Normal";
-        case ParkingType::covered: return "Covered";
-        case ParkingType::CCTV: return "CCTV";
-        default: return "Unknown";
+    case ParkingType::normal:
+        return "Normal";
+    case ParkingType::covered:
+        return "Covered";
+    case ParkingType::CCTV:
+        return "CCTV";
+    default:
+        return "Unknown";
     }
 }
 
-vector <Parkinglot> findSuitableLot(const vector<Parkinglot> parkinglots , int size)
+vector<Parkinglot> findSuitableLot(const vector<Parkinglot> parkinglots, int size)
 {
-    vector <Parkinglot> suitableLots;
-    for (const auto& parking : parkinglots)
+    vector<Parkinglot> suitableLots;
+    for (const auto &parking : parkinglots)
     {
-        if (parking.size == size)
+        if (parking.size == size && !parking.isOccupied)
         {
             suitableLots.push_back(parking);
         }
@@ -163,17 +163,17 @@ vector <Parkinglot> findSuitableLot(const vector<Parkinglot> parkinglots , int s
     return suitableLots;
 }
 
-bool compareId (const Parkinglot& a ,  const Parkinglot& b)
+bool compareId(const Parkinglot &a, const Parkinglot &b)
 {
-    return a.id < b.id ;
+    return a.id < b.id;
 }
 
-void assignSpot (const string&request ,vector<Parkinglot>& parkinglots,  vector<int>& occupiedLots)
+void assignSpot(const string &request, vector<Parkinglot> &parkinglots, vector<int> &occupiedLots)
 {
     size_t spacePos = request.find(' ');
-    int spotId = stoi(request.substr(spacePos +1));
+    int spotId = stoi(request.substr(spacePos + 1));
 
-    for (auto& lot : parkinglots)
+    for (auto &lot : parkinglots)
     {
         if (lot.id == spotId)
         {
@@ -182,50 +182,45 @@ void assignSpot (const string&request ,vector<Parkinglot>& parkinglots,  vector<
             cout << "Spot " << spotId << " is occupied now. " << endl;
             occupiedLots.push_back(spotId);
         }
-   
     }
 }
 
-
-
-void passTime (const string&request ,  vector<Parkinglot>& parkinglots)
+void passTime(const string &request, vector<Parkinglot> &parkinglots)
 {
     size_t spacePos = request.find(' ');
     int days_passed = stoi(request.substr(spacePos + 1));
-    for (auto& lot : parkinglots)
+    for (auto &lot : parkinglots)
     {
         if (lot.isOccupied)
         {
-            lot.daysOccupied += days_passed;  
+            lot.daysOccupied += days_passed;
         }
     }
-  
 }
 
-void pricePerType (const Parkinglot &parkinglots ,const Price&prices, double& staticPrice, double& pricePerDay)
+void pricePerType(const Parkinglot &parkinglots, const Price &prices, double &staticPrice, double &pricePerDay)
 {
 
     switch (parkinglots.type)
     {
-        case ParkingType::covered:
+    case ParkingType::covered:
         staticPrice = prices.static_price + 50;
-        pricePerDay= prices.price_per_hour + 30;
+        pricePerDay = prices.price_per_hour + 30;
         break;
 
-        case ParkingType :: CCTV :
+    case ParkingType ::CCTV:
         staticPrice = prices.static_price + 80;
         pricePerDay = prices.price_per_hour + 60;
         break;
 
-        case ParkingType :: normal :
+    case ParkingType ::normal:
         staticPrice = prices.static_price;
         pricePerDay = prices.price_per_hour;
         break;
     }
-    
 }
 
-double totalPrice (const Parkinglot& parkinglots , const Price&prices)
+double totalPrice(const Parkinglot &parkinglots, const Price &prices)
 {
     double staticPrice = 0;
     double pricePerDay = 0;
@@ -236,18 +231,18 @@ double totalPrice (const Parkinglot& parkinglots , const Price&prices)
     return total;
 }
 
-
-void checkOutSpot (const string&request , vector<Parkinglot>& parkinglots, const vector<Price>& prices )
+void checkOutSpot(const string &request, vector<Parkinglot> &parkinglots, const vector<Price> &prices)
 {
     size_t spacePos = request.find(' ');
     int spotId = stoi(request.substr(spacePos + 1));
 
-    for (auto& lot : parkinglots) {
+    for (auto &lot : parkinglots)
+    {
         if (lot.id == spotId && lot.isOccupied)
         {
-            for (const auto&price : prices)
+            for (const auto &price : prices)
             {
-                if (lot.size == price.size) 
+                if (lot.size == price.size)
                 {
                     double total_price = totalPrice(lot, price);
                     cout << "Spot " << spotId << " is free now." << endl;
@@ -257,48 +252,46 @@ void checkOutSpot (const string&request , vector<Parkinglot>& parkinglots, const
             }
             lot.isOccupied = false;
             lot.daysOccupied = 0;
-            
         }
     }
 }
 
-void handleRequest (const string& request, unordered_map<string, int>&carSizeMap , const vector<Parkinglot>parkinglots, const vector<Price>& prices)
+void handleRequest(const string &request, unordered_map<string, int> &carSizeMap, const vector<Parkinglot> parkinglots, const vector<Price> &prices)
 {
     size_t spacePos = request.find(' ');
-    string carname = request.substr(spacePos +1);
+    string carname = request.substr(spacePos + 1);
     auto it = carSizeMap.find(carname);
-    if ( it!= carSizeMap.end())
+    if (it != carSizeMap.end())
     {
-        int carSize = it ->second;
-    
-        vector<Parkinglot> suitableLots = findSuitableLot (parkinglots ,carSize);
+        int carSize = it->second;
+
+        vector<Parkinglot> suitableLots = findSuitableLot(parkinglots, carSize);
         sort(suitableLots.begin(), suitableLots.end(), compareId);
-        for (const auto& lot : suitableLots) 
+        for (const auto &lot : suitableLots)
         {
             double staticPrice = 0;
             double pricePerDay = 0;
 
-            
-            for (const auto& price : prices) 
+            for (const auto &price : prices)
             {
-                if (lot.size == price.size) 
+                if (lot.size == price.size)
                 {
                     pricePerType(lot, price, staticPrice, pricePerDay);
-                    break;  
+                    break;
                 }
-            } 
+            }
 
             cout << lot.id << " : " << typeToString(lot.type) << "  " << staticPrice << "  " << pricePerDay << endl;
         }
     }
 }
 
-void run (const string& cars_file_path, const string& parkings_file_path , const string& prices_file_path)
+void run(const string &cars_file_path, const string &parkings_file_path, const string &prices_file_path)
 {
-    unordered_map<string, int>carSizeMap;
-    vector<int> occupiedLots; 
-    vector<Car> cars = read_cars(cars_file_path , carSizeMap);
-    vector<Parkinglot> parkings =  read_parkinglots(parkings_file_path);
+    unordered_map<string, int> carSizeMap;
+    vector<int> occupiedLots;
+    vector<Car> cars = read_cars(cars_file_path, carSizeMap);
+    vector<Parkinglot> parkings = read_parkinglots(parkings_file_path);
     vector<Price> prices = read_prices(prices_file_path);
     const size_t LAST_INDEX_REQUEST = 12;
     const size_t LAST_INDEX_ASSIGN = 11;
@@ -306,39 +299,37 @@ void run (const string& cars_file_path, const string& parkings_file_path , const
     const size_t LAST_INDEX_PASSTIME = 9;
     int current_day = 0;
 
-
     string input;
-    while(getline(cin,input))
+    while (getline(cin, input))
     {
-        if(input.substr(0,LAST_INDEX_REQUEST) == "request_spot")
+        if (input.substr(0, LAST_INDEX_REQUEST) == "request_spot")
         {
-            handleRequest(input , carSizeMap , parkings, prices);
+            handleRequest(input, carSizeMap, parkings, prices);
         }
-         if(input.substr(0,LAST_INDEX_ASSIGN) == "assign_spot")
+        if (input.substr(0, LAST_INDEX_ASSIGN) == "assign_spot")
         {
-            assignSpot(input ,parkings, occupiedLots);
+            assignSpot(input, parkings, occupiedLots);
         }
-         if(input.substr(0,LAST_INDEX_CHECKOUT) == "checkout")
+        if (input.substr(0, LAST_INDEX_CHECKOUT) == "checkout")
         {
-            checkOutSpot(input ,parkings, prices);
+            checkOutSpot(input, parkings, prices);
         }
-        if(input.substr(0,LAST_INDEX_PASSTIME) == "pass_time")
+        if (input.substr(0, LAST_INDEX_PASSTIME) == "pass_time")
         {
-            passTime(input , parkings);
+            passTime(input, parkings);
         }
-
     }
 }
 
-int main (int argc, char* argv[])
+int main(int argc, char *argv[])
 {
-    if (argc<4)
-    return 1;
+    if (argc < 4)
+        return 1;
     string cars_file_path = argv[1];
     string parkings_file_path = argv[2];
     string prices_file_path = argv[3];
-    run (cars_file_path , parkings_file_path , prices_file_path);
+    run(cars_file_path, parkings_file_path, prices_file_path);
     const size_t LAST_INDEX_REQUEST = 12;
-    
+
     return 0;
 }
